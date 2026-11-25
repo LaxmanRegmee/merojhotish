@@ -71,7 +71,7 @@ export default function KundaliForm({
             <NepaliDatePicker
               id="bsDate"
               {...birthDate}
-              maxDay={getMaxBSDay(birthDate.month)}
+              maxDay={getMaxBSDay(birthDate.year, birthDate.month) || 30}
               onChange={setBirthDate}
             />
           </div>

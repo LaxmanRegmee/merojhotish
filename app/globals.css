@@ -39,6 +39,7 @@
   --semantic-background: #696867;
   --semantic-border: #898887;
   --semantic-foreground: #ffffff;
+  --green-9: #30a46c;
   --radius-none: 0;
   --radius-xs: 2px;
   --radius-sm: 6px;
@@ -52,8 +53,16 @@
   --stroke-width: 2px;
   --border-width: 1px;
   --radius: var(--radius-xl);
+  color-scheme: light dark;
 }
 
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
 .dark {
   --background: #0a0a0a;
   --foreground: #fafafa;
@@ -86,6 +95,7 @@
   --semantic-background: #272625;
   --semantic-border: #535151;
   --semantic-foreground: #ffffff;
+  --green-9: #46a758;
 }
 
 @theme inline {
@@ -106,10 +116,13 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-green-9: var(--green-9);
   --font-sans: var(--font-noto-sans-devanagari);
 }
 
 body {
+  position: relative;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-noto-sans-devanagari), sans-serif;

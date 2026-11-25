@@ -3,7 +3,49 @@
 // @ts-expect-error Missing declaration file for "bikram-sambat".
 import * as BikramSambat from "bikram-sambat";
 
+/**
+ * The calendar data in `bikram-sambat` covers BS 1970 through BS 2090.
+ * Anything outside that range has no conversion table and throws.
+ */
+export const BS_MIN_YEAR = 1970;
+export const BS_MAX_YEAR = 2090;
+
+export function isValidBSYear(year: number): boolean {
+  return Number.isInteger(year) && year >= BS_MIN_YEAR && year <= BS_MAX_YEAR;
+}
+
+export function isValidBSMonth(month: number): boolean {
+  return Number.isInteger(month) && month >= 1 && month <= 12;
+}
+
+/**
+ * Number of days in a given Bikram Sambat month. The length varies by year,
+ * so it has to be resolved against the calendar data instead of a fixed table.
+ */
+export function getMaxBSDay(year: number, month: number): number {
+  if (!isValidBSYear(year) || !isValidBSMonth(month)) return 0;
+  return BikramSambat.daysInMonth(year, month);
+}
+
 export function bsToAd(bsYear: number, bsMonth: number, bsDay: number): Date {
+  if (!isValidBSYear(bsYear)) {
+    throw new Error(
+      `Bikram Sambat year must be between ${BS_MIN_YEAR} and ${BS_MAX_YEAR}.`,
+    );
+  }
+
+  if (!isValidBSMonth(bsMonth)) {
+    throw new Error("Bikram Sambat month must be between 1 and 12.");
+  }
+
+  const maxDay = getMaxBSDay(bsYear, bsMonth);
+
+  if (!Number.isInteger(bsDay) || bsDay < 1 || bsDay > maxDay) {
+    throw new Error(
+      `Day must be between 1 and ${maxDay} for that Bikram Sambat month.`,
+    );
+  }
+
   const ad = BikramSambat.toGreg(bsYear, bsMonth, bsDay);
   return new Date(Date.UTC(ad.year, ad.month - 1, ad.day));
 }
@@ -37,15 +79,6 @@ export const NEPALI_MONTHS_NE = [
   "फाल्गुण",
   "चैत्र",
 ];
-
-export const BS_MONTH_DAYS: Record<number, number> = {
-  1: 30, 2: 31, 3: 32, 4: 31, 5: 31, 6: 31,
-  7: 30, 8: 30, 9: 29, 10: 30, 11: 30, 12: 30,
-};
-
-export function getMaxBSDay(month: number): number {
-  return BS_MONTH_DAYS[month] ?? 30;
-}
 
 export const MAJOR_NEPALI_CITIES = [
   // Major Metropolises & Sub-Metropolises

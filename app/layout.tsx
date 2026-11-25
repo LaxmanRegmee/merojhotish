@@ -77,6 +77,14 @@ export default function RootLayout({
         jetbrainsMono.variable,
       )}
     >
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var m=document.querySelector('meta[name="color-scheme"]');var s=localStorage.getItem("color-scheme");if(!s){var l=localStorage.getItem("darkMode");if(l!==null)s=l==="true"?"dark":"light";}if(m)m.content=s==="dark"?"dark":s==="light"?"light":"light dark";if(s==="dark")document.documentElement.classList.add("dark");else if(s==="light")document.documentElement.classList.remove("dark");}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );

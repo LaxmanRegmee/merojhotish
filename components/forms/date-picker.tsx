@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CalendarDots, CaretLeft, CaretRight } from "@phosphor-icons/react";
 
-import { NEPALI_MONTHS } from "@/lib/bs-converter";
+import { NEPALI_MONTHS, BS_MAX_YEAR } from "@/lib/bs-converter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,6 +58,11 @@ export function NepaliDatePicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
+      {/* Hidden inputs must live outside the portaled popover content so they
+          stay inside the <form> and are included in the submitted FormData. */}
+      <input type="hidden" name="bsYear" value={year} />
+      <input type="hidden" name="bsMonth" value={month} />
+      <input type="hidden" name="bsDay" value={day} />
       <PopoverTrigger asChild>
         <Button
           id={id}
@@ -122,13 +127,14 @@ export function NepaliDatePicker({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {Array.from({ length: 101 }, (_, index) => 2000 + index).map(
-                  (yearOption) => (
-                    <SelectItem key={yearOption} value={String(yearOption)}>
-                      {yearOption}
-                    </SelectItem>
-                  ),
-                )}
+                {Array.from(
+                  { length: BS_MAX_YEAR - 2000 + 1 },
+                  (_, index) => 2000 + index,
+                ).map((yearOption) => (
+                  <SelectItem key={yearOption} value={String(yearOption)}>
+                    {yearOption}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
