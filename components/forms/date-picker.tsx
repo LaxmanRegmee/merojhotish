@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CalendarDots, CaretLeft, CaretRight } from "@phosphor-icons/react";
 
-import { NEPALI_MONTHS } from "@/lib/bs-converter";
+import { NEPALI_MONTHS, BS_MAX_YEAR } from "@/lib/bs-converter";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 
 interface NepaliDatePickerProps {
+  id?: string;
   year: number;
   month: number;
   day: number;
@@ -28,6 +29,7 @@ interface NepaliDatePickerProps {
 }
 
 export function NepaliDatePicker({
+  id,
   year,
   month,
   day,
@@ -56,8 +58,14 @@ export function NepaliDatePicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
+      {/* Hidden inputs must live outside the portaled popover content so they
+          stay inside the <form> and are included in the submitted FormData. */}
+      <input type="hidden" name="bsYear" value={year} />
+      <input type="hidden" name="bsMonth" value={month} />
+      <input type="hidden" name="bsDay" value={day} />
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
           variant="outline"
           className={cn(
@@ -73,7 +81,7 @@ export function NepaliDatePicker({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-53 rounded-lg border border-border bg-white p-2 shadow-[0_4px_10px_rgba(0,0,0,0.14)]"
+        className="w-[212px] rounded-lg border border-border bg-popover p-2 shadow-md"
       >
         <div className="mb-2 flex h-8 items-center justify-between">
           <button
@@ -94,7 +102,7 @@ export function NepaliDatePicker({
             >
               <SelectTrigger
                 aria-label="B.S. month"
-                className="h-7 w-auto gap-0 border-0 bg-transparent px-1 text-sm shadow-none"
+                className="h-8 rounded-lg border border-border px-2 text-sm"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -114,18 +122,19 @@ export function NepaliDatePicker({
             >
               <SelectTrigger
                 aria-label="B.S. year"
-                className="h-7 w-14.5 border-0 bg-transparent px-1 text-sm shadow-none"
+                className="h-8 rounded-lg border border-border px-2 text-sm"
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {Array.from({ length: 101 }, (_, index) => 2000 + index).map(
-                  (yearOption) => (
-                    <SelectItem key={yearOption} value={String(yearOption)}>
-                      {yearOption}
-                    </SelectItem>
-                  ),
-                )}
+                {Array.from(
+                  { length: BS_MAX_YEAR - 2000 + 1 },
+                  (_, index) => 2000 + index,
+                ).map((yearOption) => (
+                  <SelectItem key={yearOption} value={String(yearOption)}>
+                    {yearOption}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -165,7 +174,7 @@ export function NepaliDatePicker({
                   setOpen(false);
                 }}
                 className={cn(
-                  "ui-picker-option mx-auto flex size-7 items-center justify-center rounded-full text-sm",
+                  "ui-picker-option mx-auto flex items-center justify-center rounded-full text-sm min-h-[44px] min-w-[44px]",
                 )}
                 data-selected={day === dayNumber}
               >
