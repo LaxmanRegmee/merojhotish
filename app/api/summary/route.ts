@@ -84,7 +84,7 @@ export async function POST(req: Request) {
 
     // Handle different possible response structures
     let summary = "No summary generated.";
-    
+
     if (data.choices && Array.isArray(data.choices) && data.choices.length > 0) {
       const choice = data.choices[0];
       if (choice.message?.content) {
