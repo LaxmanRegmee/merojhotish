@@ -51,7 +51,7 @@ function apply(stored: Scheme) {
 }
 
 export default function DarkModeToggle() {
-  const [stored, setStored] = useState<Scheme>("system");
+  const [_stored, setStored] = useState<Scheme>("system"); // eslint-disable-line @typescript-eslint/no-unused-vars
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export default function DarkModeToggle() {
     };
   }, []);
 
-  const handleToggle = (_checked: boolean) => {
+  const handleToggle = () => {
     // target = opposite of currently rendered scheme
     const targetDark = !darkMode;
     const systemDark = systemIsDark();
