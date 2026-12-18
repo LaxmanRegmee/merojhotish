@@ -1,6 +1,23 @@
 import { NextResponse } from "next/server";
 import { buildAstrologySummaryPrompt } from "@/lib/prompts";
 
+function getProviderErrorMessage(payload: string, status: number) {
+  try {
+    const parsed = JSON.parse(payload);
+    const providerError = parsed.error;
+    const message =
+      typeof providerError === "string"
+        ? providerError
+        : providerError?.message || parsed.message;
+
+    if (message) return message;
+  } catch {
+    // Use the raw response when the provider did not return JSON.
+  }
+
+  return payload || `The AI service returned an error (${status}).`;
+}
+
 export async function POST(req: Request) {
   try {
     const apiKey = process.env.NVIDIA_API_KEY;
@@ -21,6 +38,8 @@ export async function POST(req: Request) {
       );
     }
 
+    const model = process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-lightning-30b-a3b";
+
     const response = await fetch(
       "https://integrate.api.nvidia.com/v1/chat/completions",
       {
@@ -30,7 +49,7 @@ export async function POST(req: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-lightning-30b-a3b",
+          model,
           messages: [
             {
               role: "system",
@@ -41,25 +60,21 @@ export async function POST(req: Request) {
               content: buildAstrologySummaryPrompt(chartData),
             },
           ],
-          temperature: 1,
-          max_tokens: 1200,
+          temperature: 0.7,
+          max_tokens: 1500,
         }),
       },
     );
 
     if (!response.ok) {
       const errorText = await response.text();
-      if (response.status === 429) {
-        return NextResponse.json(
-          {
-            error:
-              "Free API rate limit reached. Please wait a moment and try again.",
-          },
-          { status: 429 },
-        );
-      }
+      const message =
+        response.status === 429
+          ? "Free API rate limit reached. Please wait a moment and try again."
+          : getProviderErrorMessage(errorText, response.status);
+
       return NextResponse.json(
-        { error: `NVIDIA API Error: ${errorText}` },
+        { error: message },
         { status: response.status },
       );
     }
