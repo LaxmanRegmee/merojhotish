@@ -40,9 +40,14 @@ export default function AISummaryGenerator({
       }
 
       const data = await res.json();
+      console.log("Summary API Response:", data);
 
       if (!res.ok) {
         throw new Error(data.error || "Failed to generate report summary.");
+      }
+
+      if (!data.summary || data.summary === "No summary generated.") {
+        throw new Error("Summary generation returned empty result. Check server logs for details.");
       }
 
       setSummary(data.summary);

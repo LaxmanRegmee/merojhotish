@@ -80,11 +80,33 @@ export async function POST(req: Request) {
     }
 
     const data = await response.json();
-    const summary =
-      data.choices?.[0]?.message?.content || "No summary generated.";
+    console.log("NVIDIA API Response:", JSON.stringify(data, null, 2));
+
+    // Handle different possible response structures
+    let summary = "No summary generated.";
+    
+    if (data.choices && Array.isArray(data.choices) && data.choices.length > 0) {
+      const choice = data.choices[0];
+      if (choice.message?.content) {
+        summary = choice.message.content;
+      } else if (choice.text) {
+        // Some models might return text directly
+        summary = choice.text;
+      } else if (choice.delta?.content) {
+        // Streaming format might have delta
+        summary = choice.delta.content;
+      }
+    } else if (data.content) {
+      // Alternative response format
+      summary = data.content;
+    } else if (typeof data === "string") {
+      // Direct string response
+      summary = data;
+    }
 
     return NextResponse.json({ summary });
   } catch (error: unknown) {
+    console.error("Summary API Error:", error);
     return NextResponse.json(
       {
         error:
