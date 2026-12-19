@@ -91,6 +91,9 @@ export async function POST(req: Request) {
       const choice = data.choices[0];
       if (choice.message?.content) {
         summary = choice.message.content;
+      } else if (choice.message?.reasoning_content) {
+        // Reasoning models (like nemotron-3.5-lightning) output in reasoning_content
+        summary = choice.message.reasoning_content;
       } else if (choice.text) {
         // Some models might return text directly
         summary = choice.text;
