@@ -16,6 +16,7 @@ export interface BirthDetails {
   birthTime: string;
   lat: number;
   lon: number;
+  zodiacType: "sidereal" | "tropical";
 }
 
 /**
@@ -37,6 +38,9 @@ export function parseBirthDetails(formData: FormData): BirthDetails {
   const bsDay = parseNumericField(formData, "bsDay");
   const birthTime = String(formData.get("birthTime") ?? "").trim();
   const city = String(formData.get("city") ?? "").trim();
+  const zodiacType = (String(formData.get("zodiacType") ?? "sidereal").trim() as
+    | "sidereal"
+    | "tropical");
 
   if (!isValidBSYear(bsYear)) {
     throw new Error(
@@ -77,5 +81,5 @@ export function parseBirthDetails(formData: FormData): BirthDetails {
     );
   }
 
-  return { bsYear, bsMonth, bsDay, birthTime, lat, lon };
+  return { bsYear, bsMonth, bsDay, birthTime, lat, lon, zodiacType };
 }

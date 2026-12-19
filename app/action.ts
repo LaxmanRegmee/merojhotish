@@ -6,7 +6,7 @@ import { parseBirthDetails } from "@/lib/birth-details";
 import { generateFullBirthChart } from "@/lib/jyotish-engine";
 
 export async function generateKundaliAction(formData: FormData) {
-  const { bsYear, bsMonth, bsDay, birthTime, lat, lon } =
+  const { bsYear, bsMonth, bsDay, birthTime, lat, lon, zodiacType = "sidereal" } =
     parseBirthDetails(formData);
 
   const [hours, minutes] = birthTime.split(":").map(Number);
@@ -26,12 +26,12 @@ export async function generateKundaliAction(formData: FormData) {
   );
   const utcDate = new Date(localTimestamp - utcOffsetMs);
 
-  // Compute Sidereal Kundali
+  // Compute Kundali (Sidereal or Tropical)
   const chartData = await generateFullBirthChart(utcDate, lat, lon, {
     year: bsYear,
     month: bsMonth,
     day: bsDay,
-  });
+  }, zodiacType);
 
   if (!chartData.lagna || !chartData.panchang || !chartData.avakahada) {
     throw new Error("The birth chart response is incomplete.");
