@@ -1,9 +1,10 @@
 // components/KundaliChartsView.tsx
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import NorthIndianChart from "./NorthIndianKundali";
 import { CompleteBirthChartReport } from "@/lib/jyotish-engine";
+import ChartExport from "./ChartExport";
 
 interface Props {
   report: CompleteBirthChartReport;
@@ -20,8 +21,15 @@ export default function KundaliChartsView({ report }: Props) {
       ]),
     );
 
+  const chartContainerRef = useRef<HTMLDivElement>(null);
+
   return (
-    <div className="overflow-x-auto grid h-auto w-full grid-cols-1 gap-4 bg-background px-4 py-10 sm:grid-cols-2 sm:px-8 sm:py-12">
+    <div ref={chartContainerRef} className="space-y-6">
+      <div className="flex items-center justify-between px-4 py-4">
+        <h2 className="text-xl font-semibold">Birth Charts</h2>
+        <ChartExport chartElement={chartContainerRef.current} fileName="kundali-charts" />
+      </div>
+      <div className="overflow-x-auto grid h-auto w-full grid-cols-1 gap-4 bg-background px-4 py-10 sm:grid-cols-2 sm:px-8 sm:py-12">
       {/* D1 Rashi Kundali */}
       <NorthIndianChart
         title="D1 - Rashi Chart"
@@ -85,6 +93,7 @@ export default function KundaliChartsView({ report }: Props) {
         lagnaSignIndex={report.lagna.signIndex}
         chartData={chartLabels(report.d30Chart)}
       />
+    </div>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleNotchIcon, ClockIcon } from "@phosphor-icons/react";
+import { CircleNotchIcon, ClockIcon, MapPinIcon, GlobeIcon } from "@phosphor-icons/react";
 import { MAJOR_NEPALI_CITIES, getMaxBSDay } from "@/lib/bs-converter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import CustomLocationInput from "@/components/forms/CustomLocationInput";
 
 interface FormProps {
   onSubmit: (formData: FormData) => void;
@@ -30,6 +31,7 @@ interface FormProps {
     bsDay: number;
     birthTime: string;
     city: string;
+    zodiacType?: "sidereal" | "tropical";
   };
 }
 
@@ -46,6 +48,10 @@ export default function KundaliForm({
   });
   const [birthTime, setBirthTime] = useState(() => initialForm?.birthTime ?? "21:23");
   const [city, setCity] = useState(() => initialForm?.city ?? "");
+  const [showCustomLocation, setShowCustomLocation] = useState(false);
+  const [zodiacType, setZodiacType] = useState<"sidereal" | "tropical">(
+    initialForm?.zodiacType ?? "sidereal"
+  );
 
   return (
     <form
@@ -76,27 +82,56 @@ export default function KundaliForm({
             />
           </div>
 
-          <div className="flex h-22 flex-col gap-2">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="city">
               Where were you born?
             </Label>
             <Select name="city" value={city} onValueChange={setCity}>
               <SelectTrigger id="city" className="h-8 rounded-lg px-2.5">
                 <SelectValue
-                  placeholder="Choose a district"
+                  placeholder="Choose a district or add custom location"
                 />
               </SelectTrigger>
               <SelectContent>
+                <div className="px-2 py-1 text-xs font-medium text-muted-foreground uppercase">
+                  Nepal
+                </div>
                 {MAJOR_NEPALI_CITIES.map((city) => (
                   <SelectItem key={city.name} value={`${city.lat},${city.lon}`}>
-                    {city.name}
+                    <span className="flex items-center gap-2">
+                      <MapPinIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                      {city.name}
+                    </span>
                   </SelectItem>
                 ))}
+                <div className="my-1 border-t border-border" />
+                <SelectItem
+                  value="__custom__"
+                  onSelect={() => {
+                    setShowCustomLocation(true);
+                    setCity("");
+                  }}
+                >
+                  <span className="flex items-center gap-2 text-primary">
+                    <GlobeIcon className="h-3.5 w-3.5" />
+                    Add Custom Location (Worldwide)
+                  </span>
+                </SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs leading-5 text-muted-foreground">
-              Select a district that you were born in
+              Select a district or add a custom location anywhere in the world
             </p>
+
+            {showCustomLocation && (
+              <CustomLocationInput
+                onLocationSelect={(location) => {
+                  setCity(`${location.lat},${location.lon}`);
+                  setShowCustomLocation(false);
+                }}
+                onCancel={() => setShowCustomLocation(false)}
+              />
+            )}
           </div>
 
           <div className="flex h-15 flex-col gap-2">
@@ -108,6 +143,44 @@ export default function KundaliForm({
               onChange={setBirthTime}
             />
             <input type="hidden" name="birthTime" value={birthTime} />
+          </div>
+
+          <div className="flex h-15 flex-col gap-2">
+            <Label htmlFor="zodiacType">
+              Zodiac System
+            </Label>
+            <div className="flex items-center gap-4">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="zodiacType"
+                  value="sidereal"
+                  checked={zodiacType === "sidereal"}
+                  onChange={() => setZodiacType("sidereal")}
+                  className="h-4 w-4 appearance-none border border-border rounded-full checked:bg-primary checked:border-primary focus-visible:ring-2 focus-visible:ring-ring/50"
+                />
+                <span className="text-sm">
+                  Sidereal (Vedic)
+                </span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="zodiacType"
+                  value="tropical"
+                  checked={zodiacType === "tropical"}
+                  onChange={() => setZodiacType("tropical")}
+                  className="h-4 w-4 appearance-none border border-border rounded-full checked:bg-primary checked:border-primary focus-visible:ring-2 focus-visible:ring-ring/50"
+                />
+                <span className="text-sm">
+                  Tropical (Western)
+                </span>
+              </label>
+            </div>
+            <p className="text-xs leading-5 text-muted-foreground">
+              Sidereal uses Lahiri ayanamsha (Vedic). Tropical is fixed to seasons (Western).
+            </p>
+            <input type="hidden" name="zodiacType" value={zodiacType} />
           </div>
         </CardContent>
 

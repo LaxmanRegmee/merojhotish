@@ -132,6 +132,7 @@ export interface CompleteBirthChartReport {
     latitude: number;
     longitude: number;
     ayanamshaDeg: string;
+    zodiacType: ZodiacType;
   };
   lagna: {
     signIndex: number;
@@ -816,11 +817,14 @@ function calculateAspects(planets: DetailedPlanet[]): {
   return { aspects, aspectsReceived };
 }
 
+export type ZodiacType = "sidereal" | "tropical";
+
 export async function generateFullBirthChart(
   gregorianDate: Date,
   latitude: number,
   longitude: number,
   nepaliDate: { year: number; month: number; day: number },
+  zodiacType: ZodiacType = "sidereal",
 ): Promise<CompleteBirthChartReport> {
   const swe = new SwissEph();
   await swe.initSwissEph();
@@ -835,15 +839,25 @@ export async function generateFullBirthChart(
       gregorianDate.getUTCSeconds() / 3600;
 
     const jd = swe.julday(year, month, day, utHours);
-    swe.set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
-    const ayanamsha = swe.get_ayanamsa_ut(jd);
-    const flags = swe.SEFLG_SIDEREAL | swe.SEFLG_SPEED;
+
+    // Set up calculation mode based on zodiac type
+    let ayanamsha = 0;
+    let flags = swe.SEFLG_SPEED;
+
+    if (zodiacType === "sidereal") {
+      swe.set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
+      ayanamsha = swe.get_ayanamsa_ut(jd);
+      flags |= swe.SEFLG_SIDEREAL;
+    } else {
+      // Tropical (Western) - no sidereal mode, no ayanamsha
+      flags |= 0; // No SEFLG_SIDEREAL flag for tropical
+    }
 
     // 1. Compute Ascendant (Lagna)
     const houses = swe.houses_ex(jd, flags, latitude, longitude, "E");
-    const lagnaSidereal = (houses.ascmc[0] + 360) % 360;
-    const lagnaSignIndex = Math.floor(lagnaSidereal / 30);
-    const lagnaD9SignIndex = calculateD9Sign(lagnaSidereal);
+    const lagnaLongitude = (houses.ascmc[0] + 360) % 360;
+    const lagnaSignIndex = Math.floor(lagnaLongitude / 30);
+    const lagnaD9SignIndex = calculateD9Sign(lagnaLongitude);
 
     // 2. Compute Planets
     const planetList = [
@@ -964,12 +978,12 @@ export async function generateFullBirthChart(
     }
 
     // Calculate lagna's position in each divisional chart for house reference
-    const lagnaD2Sign = calculateHoraSign(lagnaSidereal);
-    const lagnaD3Sign = calculateDrekkanaSign(lagnaSidereal);
-    const lagnaD7Sign = calculateSaptamsaSign(lagnaSidereal);
-    const lagnaD10Sign = calculateDashamsaSign(lagnaSidereal);
-    const lagnaD12Sign = calculateDwadasamsaSign(lagnaSidereal);
-    const lagnaD30Sign = calculateTrimsamsaSign(lagnaSidereal);
+    const lagnaD2Sign = calculateHoraSign(lagnaLongitude);
+    const lagnaD3Sign = calculateDrekkanaSign(lagnaLongitude);
+    const lagnaD7Sign = calculateSaptamsaSign(lagnaLongitude);
+    const lagnaD10Sign = calculateDashamsaSign(lagnaLongitude);
+    const lagnaD12Sign = calculateDwadasamsaSign(lagnaLongitude);
+    const lagnaD30Sign = calculateTrimsamsaSign(lagnaLongitude);
 
     planets.forEach((p) => {
       d1Chart[p.house].push({ name: p.name, nameNe: p.nameNe });
@@ -1256,13 +1270,14 @@ export async function generateFullBirthChart(
         nepaliDate,
         latitude,
         longitude,
-        ayanamshaDeg: toDMS(ayanamsha),
+        ayanamshaDeg: zodiacType === "sidereal" ? toDMS(ayanamsha) : "0° 0' 0\" (Tropical)",
+        zodiacType,
       },
       lagna: {
         signIndex: lagnaSignIndex,
         signName: RASHIS[lagnaSignIndex].en,
         signNameNe: RASHIS[lagnaSignIndex].ne,
-        dms: toDMS(lagnaSidereal % 30),
+        dms: toDMS(lagnaLongitude % 30),
         d9SignIndex: lagnaD9SignIndex,
         d9SignName: RASHIS[lagnaD9SignIndex].en,
         d9SignNameNe: RASHIS[lagnaD9SignIndex].ne,
