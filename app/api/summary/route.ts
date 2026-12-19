@@ -38,14 +38,15 @@ export async function POST(req: Request) {
       );
     }
 
-    const model = process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-lightning-30b-a3b";
+    const model =
+      process.env.NVIDIA_MODEL || "nvidia/nemotron-3.5-lightning-30b-a3b";
 
     const response = await fetch(
       "https://integrate.api.nvidia.com/v1/chat/completions",
       {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -73,10 +74,7 @@ export async function POST(req: Request) {
           ? "Free API rate limit reached. Please wait a moment and try again."
           : getProviderErrorMessage(errorText, response.status);
 
-      return NextResponse.json(
-        { error: message },
-        { status: response.status },
-      );
+      return NextResponse.json({ error: message }, { status: response.status });
     }
 
     const data = await response.json();
@@ -85,7 +83,11 @@ export async function POST(req: Request) {
     // Handle different possible response structures
     let summary = "No summary generated.";
 
-    if (data.choices && Array.isArray(data.choices) && data.choices.length > 0) {
+    if (
+      data.choices &&
+      Array.isArray(data.choices) &&
+      data.choices.length > 0
+    ) {
       const choice = data.choices[0];
       if (choice.message?.content) {
         summary = choice.message.content;
