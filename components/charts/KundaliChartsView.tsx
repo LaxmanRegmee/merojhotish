@@ -1,7 +1,7 @@
 // components/KundaliChartsView.tsx
 "use client";
 
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import NorthIndianChart from "./NorthIndianKundali";
 import { CompleteBirthChartReport } from "@/lib/jyotish-engine";
 import ChartExport from "./ChartExport";
@@ -21,13 +21,13 @@ export default function KundaliChartsView({ report }: Props) {
       ]),
     );
 
-  const chartContainerRef = useRef<HTMLDivElement>(null);
+  const [chartElement, setChartElement] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div ref={chartContainerRef} className="space-y-6">
+    <div ref={setChartElement} className="space-y-6">
       <div className="flex items-center justify-between px-4 py-4">
         <h2 className="text-xl font-semibold">Birth Charts</h2>
-        <ChartExport chartElement={chartContainerRef.current} fileName="kundali-charts" />
+        <ChartExport chartElement={chartElement} fileName="kundali-charts" />
       </div>
       <div className="overflow-x-auto grid h-auto w-full grid-cols-1 gap-4 bg-background px-4 py-10 sm:grid-cols-2 sm:px-8 sm:py-12">
       {/* D1 Rashi Kundali */}

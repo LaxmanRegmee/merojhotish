@@ -36,11 +36,15 @@ export default function CustomLocationInput({
       const response = await fetch(
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=10&addressdetails=1`
       );
-      const data = await response.json();
+      const data = await response.json() as Array<{
+        lat: string;
+        lon: string;
+        display_name: string;
+      }>;
 
       const results = data
-        .filter((item: any) => item.lat && item.lon)
-        .map((item: any) => ({
+        .filter((item) => item.lat && item.lon)
+        .map((item) => ({
           name: item.display_name,
           lat: parseFloat(item.lat),
           lon: parseFloat(item.lon),
